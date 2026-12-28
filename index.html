@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مراجعة رياضيات ثاني ثانوي - الفصل الأول</title>
+    <!-- تحميل Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- تحميل خط Cairo العربي -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: linear-gradient(135deg, #f0f4f8 0%, #e2e8f0 100%);
+            min-height: 100vh;
+        }
+        /* لضمان عرض الرموز والعبارات الرياضية من اليسار لليمين */
+        .math-expr {
+            direction: ltr;
+            display: inline-block;
+            unicode-bidi: isolate;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-weight: 600;
+            background-color: rgba(241, 245, 249, 0.9);
+            padding: 0 6px;
+            border-radius: 6px;
+            color: #0f172a;
+        }
+        .option-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .option-btn:hover:not(:disabled) {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.12);
+        }
+        .fade-in {
+            animation: fadeIn 0.35s ease-in-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="text-slate-800 antialiased selection:bg-blue-200">
+
+    <!-- الحاوية الرئيسية -->
+    <div class="max-w-3xl mx-auto px-4 py-6 sm:py-10">
+
+        <!-- رأس الصفحة -->
+        <header class="text-center mb-8 fade-in">
+            <div class="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-blue-600 text-white shadow-lg shadow-blue-200 mb-3">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path>
+                </svg>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">مراجعة رياضيات ثاني ثانوي - الفصل الأول</h1>
+            <p class="text-slate-600 mt-2 text-sm sm:text-base">اختبار تفاعلي شامل للأقسام السبعة (60 سؤالاً) مع تصحيح فوري ومراجعة للأخطاء</p>
+        </header>
+
+        <!-- 1. الشاشة الرئيسية: اختيار القسم -->
+        <section id="home-screen" class="fade-in space-y-5">
+            <!-- بطاقة الاختبار الشامل -->
+            <div class="bg-gradient-to-l from-blue-600 to-indigo-600 rounded-2xl p-6 text-white shadow-xl shadow-blue-200/60 flex flex-col sm:flex-row items-center justify-between gap-4">
+                <div>
+                    <span class="inline-block bg-white/20 text-xs font-bold px-3 py-1 rounded-full mb-2">موصى به للمراجعة النهائية</span>
+                    <h2 class="text-xl font-bold">الاختبار الشامل</h2>
+                    <p class="text-blue-100 text-sm mt-1">جميع أوراق العمل السبعة في اختبار واحد (60 سؤالاً)</p>
+                </div>
+                <button onclick="startQuiz('all')" class="w-full sm:w-auto px-6 py-3 bg-white text-blue-700 font-bold rounded-xl shadow hover:bg-blue-50 transition active:scale-95 whitespace-nowrap">
+                    ابدأ الآن (60 سؤالاً)
+                </button>
+            </div>
+
+            <!-- شبكة الأقسام السبعة -->
+            <div>
+                <h3 class="text-lg font-bold text-slate-800 mb-3 px-1">أو اختر ورقة عمل محددة:</h3>
+                <div id="sections-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <!-- يتم توليد البطاقات عبر JavaScript -->
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. شاشة الاختبار -->
+        <section id="quiz-screen" class="hidden fade-in">
+            <!-- شريط علوي: اسم القسم + زر العودة -->
+            <div class="flex items-center justify-between mb-4">
+                <span id="current-section-badge" class="bg-blue-100 text-blue-800 text-xs sm:text-sm font-bold px-3 py-1.5 rounded-lg">
+                    القسم
+                </span>
+                <button onclick="confirmReturnHome()" class="text-sm text-slate-500 hover:text-red-600 font-semibold flex items-center gap-1 transition">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"></path>
+                    </svg>
+                    تغيير القسم
+                </button>
+            </div>
+
+            <!-- شريط التقدم -->
+            <div class="bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 mb-5">
+                <div class="flex justify-between text-xs sm:text-sm font-bold text-slate-600 mb-2">
+                    <span id="progress-text">السؤال 1 من 60</span>
+                    <span id="score-live-text" class="text-emerald-600">الإجابات الصحيحة: 0</span>
+                </div>
+                <div class="w-full bg-slate-100 rounded-full h-2.5 overflow-hidden">
+                    <div id="progress-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-300" style="width: 0%"></div>
+                </div>
+            </div>
+
+            <!-- بطاقة السؤال -->
+            <div class="bg-white rounded-2xl p-5 sm:p-8 shadow-md border border-slate-200/80">
+                <h2 id="question-text" class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed mb-6">
+                    <!-- نص السؤال -->
+                </h2>
+
+                <!-- قائمة الخيارات -->
+                <div id="options-container" class="space-y-3">
+                    <!-- أزرار الخيارات -->
+                </div>
+
+                <!-- رسالة التقييم الفوري -->
+                <div id="feedback-box" class="hidden mt-5 p-4 rounded-xl text-sm sm:text-base font-semibold">
+                    <!-- نص التقييم -->
+                </div>
+
+                <!-- أزرار التنقل -->
+                <div class="flex items-center justify-between gap-3 mt-7 pt-5 border-t border-slate-100">
+                    <button id="prev-btn" onclick="prevQuestion()" class="px-5 py-2.5 rounded-xl font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:cursor-not-allowed transition">
+                        السابق
+                    </button>
+                    <button id="next-btn" onclick="nextQuestion()" class="px-6 py-2.5 rounded-xl font-bold text-white bg-blue-600 hover:bg-blue-700 shadow shadow-blue-200 transition active:scale-95">
+                        السؤال التالي
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 3. شاشة النتيجة النهائية -->
+        <section id="result-screen" class="hidden fade-in">
+            <div class="bg-white rounded-3xl p-6 sm:p-10 shadow-xl border border-slate-200/80 text-center">
+                <div id="result-emoji" class="text-5xl mb-3">🎉</div>
+                <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900">اكتمل الاختبار!</h2>
+                <p id="result-section-name" class="text-slate-500 mt-1 text-sm sm:text-base"></p>
+
+                <!-- الدائرة الرقمية للنسبة -->
+                <div class="my-7 flex flex-col sm:flex-row items-center justify-center gap-6">
+                    <div class="w-32 h-32 rounded-full bg-blue-50 border-8 border-blue-600 flex flex-col items-center justify-center shadow-inner">
+                        <span id="result-percentage" class="text-3xl font-extrabold text-blue-700">0%</span>
+                    </div>
+                    <div class="text-right space-y-2">
+                        <div class="text-lg font-bold text-slate-800">
+                            الدرجة: <span id="result-score" class="text-blue-600">0 من 0</span>
+                        </div>
+                        <div class="text-sm font-semibold text-emerald-600">
+                            صحيحة: <span id="result-correct-count">0</span>
+                        </div>
+                        <div class="text-sm font-semibold text-rose-600">
+                            خاطئة / غير مجابة: <span id="result-wrong-count">0</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- أزرار الإجراءات -->
+                <div class="flex flex-wrap items-center justify-center gap-3 mt-6">
+                    <button id="review-mistakes-btn" onclick="toggleMistakesView()" class="px-6 py-3 rounded-xl font-bold text-white bg-rose-600 hover:bg-rose-700 shadow shadow-rose-200 transition">
+                        مراجعة الأخطاء فقط
+                    </button>
+                    <button onclick="restartQuiz()" class="px-6 py-3 rounded-xl font-bold text-blue-700 bg-blue-100 hover:bg-blue-200 transition">
+                        إعادة الاختبار
+                    </button>
+                    <button onclick="returnHome()" class="px-6 py-3 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200 transition">
+                        العودة لاختيار قسم آخر
+                    </button>
+                </div>
+            </div>
+
+            <!-- قائمة مراجعة الأخطاء -->
+            <div id="mistakes-container" class="hidden mt-6 space-y-4">
+                <h3 class="text-lg font-bold text-slate-800 px-1">الأسئلة التي تحتاج مراجعة:</h3>
+                <div id="mistakes-list" class="space-y-3"></div>
+            </div>
+        </section>
+
+        <!-- تذييل الصفحة -->
+        <footer class="text-center text-xs text-slate-400 mt-10">
+            رياضيات ثاني ثانوي - الفصل الدراسي الأول | مصمم للمراجعة السريعة والمشاركة
+        </footer>
+    </div>
+
+    <!-- صندوق رسالة مخصص (بديل alert/confirm) -->
+    <div id="confirm-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl p-6 max-w-sm w-full shadow-2xl text-center">
+            <h3 class="text-lg font-bold text-slate-900 mb-2">هل تريد العودة للرئيسية؟</h3>
+            <p class="text-sm text-slate-600 mb-5">سيتم فقدان تقدمك الحالي في هذا الاختبار.</p>
+            <div class="flex gap-3 justify-center">
+                <button onclick="closeConfirmModal()" class="flex-1 py-2.5 rounded-xl font-bold text-slate-700 bg-slate-100 hover:bg-slate-200">إلغاء</button>
+                <button onclick="returnHome()" class="flex-1 py-2.5 rounded-xl font-bold text-white bg-rose-600 hover:bg-rose-700">نعم، عودة</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // تعريف الأقسام السبعة
+        const sections = [
+            { id: 1, title: "ورقة عمل (1)", subtitle: "مقدمة في المصفوفات والدوال", count: 13 },
+            { id: 2, title: "ورقة عمل (2 و 3)", subtitle: "المتباينات والبرمجة الخطية", count: 9 },
+            { id: 3, title: "ورقة عمل (4)", subtitle: "المصفوفات", count: 9 },
+            { id: 4, title: "ورقة عمل (5)", subtitle: "المحددات والنظير الضربي", count: 6 },
+            { id: 5, title: "ورقة عمل (6)", subtitle: "الأعداد المركبة وكثيرات الحدود", count: 8 },
+            { id: 6, title: "ورقة عمل (7)", subtitle: "العمليات على الدوال والجذور", count: 7 },
+            { id: 7, title: "ورقة عمل إضافية", subtitle: "مراجعة إضافية للباب الأول", count: 8 }
+        ];
+
+        // بنك الأسئلة الكامل (60 سؤالاً) مع تنسيق الرموز الرياضية باتجاه LTR
+        const allQuestions = [
+            // القسم 1 (ورقة عمل 1)
+            { section: 1, q: "أي المجموعات التالية ينتمي إليها العدد <span class='math-expr'>50</span>؟", options: ["أ. مجموعة الأعداد الطبيعية N", "ب. مجموعة الأعداد غير النسبية", "ج. مجموعة الأعداد الصحيحة", "د. مجموعة الأعداد النسبية"], answer: 0 },
+            { section: 1, q: "ما الخاصية الموضحة في العبارة الرياضية <span class='math-expr'>2(x + 3) = 2x + 6</span>؟", options: ["أ. خاصية التوزيع", "ب. الخاصية التبديلية", "ج. الخاصية التجميعية", "د. خاصية النظير"], answer: 0 },
+            { section: 1, q: "ما هو النظير الضربي للعدد <span class='math-expr'>-2/3</span>؟", options: ["أ. <span class='math-expr'>-3/2</span>", "ب. <span class='math-expr'>3/2</span>", "ج. <span class='math-expr'>2/3</span>", "د. <span class='math-expr'>1</span>"], answer: 0 },
+            { section: 1, q: "عند تبسيط العبارة <span class='math-expr'>3(2q + r) + 5(4q - 7r)</span>، ما النتيجة النهائية؟", options: ["أ. <span class='math-expr'>26q - 32r</span>", "ب. <span class='math-expr'>14q - 6r</span>", "ج. <span class='math-expr'>26q + 38r</span>", "د. <span class='math-expr'>6q - 35r</span>"], answer: 0 },
+            { section: 1, q: "أي الاختبارات التالية يُستعمل لمعرفة ما إذا كانت العلاقة الممثلة بيانياً دالة أم لا؟", options: ["أ. اختبار الخط الرأسي", "ب. اختبار الخط الأفقي", "ج. اختبار الميل", "د. اختبار نقطة المنتصف"], answer: 0 },
+            { section: 1, q: "إذا كانت <span class='math-expr'>f(x) = 2x + 3</span>، فما قيمة <span class='math-expr'>f(4)</span>؟", options: ["أ. <span class='math-expr'>11</span>", "ب. <span class='math-expr'>8</span>", "ج. <span class='math-expr'>14</span>", "د. <span class='math-expr'>5</span>"], answer: 0 },
+            { section: 1, q: "أي الدوال التالية تعد مثالاً على الدالة الدرجية وتتكون من قطع مستقيمة أفقية؟", options: ["أ. دالة أكبر عدد صحيح", "ب. الدالة التربيعية", "ج. الدالة المحايدة", "د. دالة القيمة المطلقة"], answer: 0 },
+            { section: 1, q: "أي من العبارات التالية تصف تعريف الدالة المتعددة التعريف؟", options: ["أ. الدالة التي تُكتب باستعمال عبارتين أو أكثر", "ب. الدالة التي تمثل بخط مستقيم", "ج. الدالة التي تحتوي على قيمة مطلقة فقط", "د. الدالة التي مداها مجموعة الأعداد الصحيحة"], answer: 0 },
+            { section: 1, q: "مجموعة الأعداد الطبيعية <span class='math-expr'>N</span> تحتوي على الصفر.", options: ["صح", "خطأ"], answer: 1 },
+            { section: 1, q: "النظير الجمعي للعدد <span class='math-expr'>-5</span> هو العدد <span class='math-expr'>5</span>.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 1, q: "تكون الدالة متباينة إذا ارتبط كل عنصر من المدى بعنصر واحد فقط من المجال.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 1, q: "إذا قطع الخط الرأسي التمثيل البياني للعلاقة في أكثر من نقطة، فإن العلاقة تمثل دالة.", options: ["صح", "خطأ"], answer: 1 },
+            { section: 1, q: "شكل التمثيل البياني لدالة القيمة المطلقة <span class='math-expr'>f(x) = |x|</span> يشبه حرف <span class='math-expr'>V</span>.", options: ["صح", "خطأ"], answer: 0 },
+
+            // القسم 2 (ورقة عمل 2 و 3)
+            { section: 2, q: "عند تمثيل المتباينة <span class='math-expr'>y &gt; 3x - 2</span> بيانياً، يكون الحد عبارة عن:", options: ["أ. خط متقطع", "ب. خط متصل", "ج. خط متعرج", "د. نقطة واحدة"], answer: 0 },
+            { section: 2, q: "إذا كانت المتباينة تحتوي على الرمز <span class='math-expr'>≥</span> أو <span class='math-expr'>≤</span>، فإن النقاط الواقعة على الحد:", options: ["أ. تحقق المتباينة", "ب. لا تحقق المتباينة", "ج. تكون غير معرفة", "د. تكون سالبة دائماً"], answer: 0 },
+            { section: 2, q: "عند حل نظام المتباينات خطياً، ماذا تمثل المنطقة المظللة المشتركة بين مناطق حل المتباينات؟", options: ["أ. منطقة حل النظام", "ب. منطقة الحل المستبعدة", "ج. رؤوس منطقة الحل", "د. الحدود فقط"], answer: 0 },
+            { section: 2, q: "في البرمجة الخطية، تقع القيمة العظمى أو الصغرى للدالة دائماً عند:", options: ["أ. أحد رؤوس منطقة الحل", "ب. مركز منطقة الحل", "ج. منتصف أضلاع منطقة الحل", "د. خارج منطقة الحل"], answer: 0 },
+            { section: 2, q: "إذا كانت منطقة الحل محصورة بقيود ومغلقة، فإنها تسمى منطقة حل:", options: ["أ. محدودة", "ب. غير محدودة", "ج. مفتوحة", "د. متعامدة"], answer: 0 },
+            { section: 2, q: "المتباينة الخطية تشبه المعادلة الخطية والفرق بينهما هو وضع رمز المتباينة بدلاً من رمز المساواة.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 2, q: "منطقة الحل هي المنطقة المظللة التي تحتوي على جميع النقاط التي تحقق المتباينة.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 2, q: "النقطة <span class='math-expr'>(0,0)</span> هي دائماً نقطة اختبار صالحة حتى لو كان المستقيم يمر بنقطة الأصل.", options: ["صح", "خطأ"], answer: 1 },
+            { section: 2, q: "تعتبر النقطة التي تقع على الخط المتقطع جزءاً من منطقة الحل.", options: ["صح", "خطأ"], answer: 1 },
+
+            // القسم 3 (ورقة عمل 4)
+            { section: 3, q: "رتبة المصفوفة <span class='math-expr'>A</span> المكونة من 3 صفوف و 4 أعمدة هي:", options: ["أ. <span class='math-expr'>3 × 4</span>", "ب. <span class='math-expr'>4 × 3</span>", "ج. <span class='math-expr'>3 × 3</span>", "د. <span class='math-expr'>4 × 4</span>"], answer: 0 },
+            { section: 3, q: "إذا كانت المصفوفة <span class='math-expr'>A = [ [1,-6,x,-4], [-2,3,-1,9], [5,-8,2,12] ]</span> فإن قيمة العنصر <span class='math-expr'>a₂₄</span> تساوي:", options: ["أ. <span class='math-expr'>9</span>", "ب. <span class='math-expr'>12</span>", "ج. <span class='math-expr'>-1</span>", "د. <span class='math-expr'>-4</span>"], answer: 0 },
+            { section: 3, q: "من خصائص جمع المصفوفات إذا كان لهما نفس الرتبة:", options: ["أ. الإبدالية", "ب. التجميعية", "ج. التوزيع للضرب في عدد", "د. جميع ما سبق"], answer: 3 },
+            { section: 3, q: "يمكن جمع مصفوفتين أو طرحهما إذا وفقط إذا كان لهما نفسها:", options: ["أ. الرتبة", "ب. العناصر", "ج. الأعداد", "د. جميع ما سبق"], answer: 0 },
+            { section: 3, q: "المصفوفة المربعة عدد الصفوف فيها يساوي عدد الأعمدة.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 3, q: "المصفوفة <span class='math-expr'>A</span> هي مصفوفة من الرتبة <span class='math-expr'>4×3</span> أي أنها تحتوي على 4 صفوف وثلاثة أعمدة.", options: ["صح", "خطأ"], answer: 1 },
+            { section: 3, q: "من طرق تنظيم البيانات هي المصفوفة.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 3, q: "يمكن ضرب أي مصفوفة في عدد ثابت.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 3, q: "يمكن إجراء عملية الجمع إذا كان للمصفوفتين رتبتين مختلفتين.", options: ["صح", "خطأ"], answer: 1 },
+
+            // القسم 4 (ورقة عمل 5)
+            { section: 4, q: "إذا كانت <span class='math-expr'>A</span> من الرتبة <span class='math-expr'>2×4</span> و <span class='math-expr'>B</span> من الرتبة <span class='math-expr'>4×3</span>، فإن رتبة المصفوفة الناتجة <span class='math-expr'>AB</span> هي:", options: ["أ. <span class='math-expr'>2 × 3</span>", "ب. <span class='math-expr'>2 × 2</span>", "ج. <span class='math-expr'>3 × 3</span>", "د. غير ممكنة"], answer: 0 },
+            { section: 4, q: "لا يكون للمصفوفة نظير ضربي إذا كانت قيمة محددة المصفوفة تساوي:", options: ["أ. <span class='math-expr'>0</span>", "ب. <span class='math-expr'>1</span>", "ج. <span class='math-expr'>-1</span>", "د. أي عدد"], answer: 0 },
+            { section: 4, q: "الخاصية الإبدالية تتحقق في ضرب المصفوفات.", options: ["صح", "خطأ"], answer: 1 },
+            { section: 4, q: "قاعدة كرامر طريقة تستخدم لحل أنظمة المعادلات الخطية.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 4, q: "تُستعمل المحددات لإيجاد مساحة المثلث.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 4, q: "من الممكن أن تكون مصفوفة الوحدة مصفوفة غير مربعة.", options: ["صح", "خطأ"], answer: 1 },
+
+            // القسم 5 (ورقة عمل 6)
+            { section: 5, q: "أوجد ناتج <span class='math-expr'>√(-75)</span>:", options: ["أ. <span class='math-expr'>5i√3</span>", "ب. <span class='math-expr'>-5i√3</span>", "ج. <span class='math-expr'>5√3</span>", "د. <span class='math-expr'>-5√3</span>"], answer: 0 },
+            { section: 5, q: "بسط العبارة <span class='math-expr'>(q² r⁴) / (q⁷ r³)</span>:", options: ["أ. <span class='math-expr'>r / q⁵</span>", "ب. <span class='math-expr'>r² / q⁵</span>", "ج. <span class='math-expr'>q / r⁵</span>", "د. <span class='math-expr'>r / q</span>"], answer: 0 },
+            { section: 5, q: "أوجد ناتج القسمة <span class='math-expr'>(x² - 2x - 15) ÷ (x - 5)</span>:", options: ["أ. <span class='math-expr'>x + 3</span>", "ب. <span class='math-expr'>x - 3</span>", "ج. <span class='math-expr'>-x + 3</span>", "د. <span class='math-expr'>-x - 3</span>"], answer: 0 },
+            { section: 5, q: "عند جمع الأعداد المركبة يمكن استعمال الخاصية التبديلية والتجميعية وخاصية التوزيع.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 5, q: "العدد المركب هو عدد يحتوي على عدد حقيقي وعدد تخيلي.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 5, q: "يمكن استعمال المميز لتحديد عدد جذور المعادلة التربيعية وأنواعها.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 5, q: "الصيغة العامة للقانون العام هي <span class='math-expr'>x = (-b ± √(b² + 4ac)) / 2a</span>.", options: ["صح", "خطأ"], answer: 1 },
+            { section: 5, q: "يمكن استعمال القسمة التركيبية لقسمة كثيرات الحدود.", options: ["صح", "خطأ"], answer: 0 },
+
+            // القسم 6 (ورقة عمل 7)
+            { section: 6, q: "إذا كان <span class='math-expr'>f(x) = x² + 5x - 2</span> و <span class='math-expr'>g(x) = 3x - 2</span>، فإن <span class='math-expr'>(f + g)(x)</span> تساوي:", options: ["أ. <span class='math-expr'>x² + 8x - 4</span>", "ب. <span class='math-expr'>x² + 8x</span>", "ج. <span class='math-expr'>x² + 2x - 4</span>", "د. <span class='math-expr'>x² + 2x</span>"], answer: 0 },
+            { section: 6, q: "إذا كان <span class='math-expr'>f(x) = -3x</span> و <span class='math-expr'>g(x) = 5x - 6</span>، فإن <span class='math-expr'>(f ∘ g)(x)</span> تساوي:", options: ["أ. <span class='math-expr'>-15x + 18</span>", "ب. <span class='math-expr'>-15x - 6</span>", "ج. <span class='math-expr'>15x - 6</span>", "د. <span class='math-expr'>15x + 18</span>"], answer: 0 },
+            { section: 6, q: "مجال الدالة <span class='math-expr'>f(x) = -√(3x - 5) + 5</span> يساوي:", options: ["أ. <span class='math-expr'>{x | x ≥ 5/3}</span>", "ب. <span class='math-expr'>{x | x ≥ -5/3}</span>", "ج. <span class='math-expr'>{x | x ≥ 5}</span>", "د. <span class='math-expr'>{x | x ≥ -5}</span>"], answer: 0 },
+            { section: 6, q: "تبسيط العبارة <span class='math-expr'>∛(a¹²)</span> يساوي:", options: ["أ. <span class='math-expr'>a⁴</span>", "ب. <span class='math-expr'>a³</span>", "ج. <span class='math-expr'>a⁶</span>", "د. <span class='math-expr'>a²</span>"], answer: 0 },
+            { section: 6, q: "الصورة الجذرية للعدد <span class='math-expr'>(x³)^(3/2)</span> تساوي:", options: ["أ. <span class='math-expr'>√(x⁹)</span>", "ب. <span class='math-expr'>⁹√(x²)</span>", "ج. <span class='math-expr'>⁹√x</span>", "د. <span class='math-expr'>√x</span>"], answer: 0 },
+            { section: 6, q: "يشير الرمز <span class='math-expr'>ⁿ√</span> إلى الجذر النوني.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 6, q: "العلاقة العكسية هي مجموعة من الأزواج المرتبة بحيث يكون مجال العلاقة هو مداها، ومدى العلاقة هو مجالها.", options: ["صح", "خطأ"], answer: 0 },
+
+            // القسم 7 (ورقة عمل إضافية)
+            { section: 7, q: "قيمة <span class='math-expr'>g(5)</span> إذا كانت <span class='math-expr'>g(x) = -2x² - 4x + 1</span> تساوي:", options: ["أ. <span class='math-expr'>-69</span>", "ب. <span class='math-expr'>69</span>", "ج. <span class='math-expr'>-59</span>", "د. <span class='math-expr'>59</span>"], answer: 0 },
+            { section: 7, q: "ما الخاصية الموضحة: <span class='math-expr'>(16 + 7) + 23 = 16 + (7 + 23)</span>؟", options: ["أ. التجميعية (+)", "ب. التوزيع", "ج. النظير (+)", "د. النظير (×)"], answer: 0 },
+            { section: 7, q: "النظير الجمعي للعدد <span class='math-expr'>-8</span> هو:", options: ["أ. <span class='math-expr'>8</span>", "ب. <span class='math-expr'>-8</span>", "ج. <span class='math-expr'>1/8</span>", "د. <span class='math-expr'>-1/8</span>"], answer: 0 },
+            { section: 7, q: "العدد <span class='math-expr'>-12</span> ينتمي إلى مجموعات الأعداد <span class='math-expr'>Q, R</span>.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 7, q: "النظير الضربي للعدد <span class='math-expr'>5</span> هو <span class='math-expr'>-1/5</span>.", options: ["صح", "خطأ"], answer: 1 },
+            { section: 7, q: "إذا قطع الخط الرأسي التمثيل البياني للعلاقة في نقطتين، فالعلاقة دالة.", options: ["صح", "خطأ"], answer: 1 },
+            { section: 7, q: "منطقة الحل المفتوحة والممتدة هي غير محدودة.", options: ["صح", "خطأ"], answer: 0 },
+            { section: 7, q: "يمكن أن يكون النظام ليس له حل.", options: ["صح", "خطأ"], answer: 0 }
+        ];
+
+        // متغيرات حالة الاختبار
+        let currentQuiz = [];
+        let userAnswers = []; // تخزين رقم الخيار المختار لكل سؤال (null إذا لم يجب)
+        let currentIndex = 0;
+        let currentSectionTitle = "";
+        let lastSectionKey = 'all';
+
+        // عناصر DOM
+        const homeScreen = document.getElementById('home-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultScreen = document.getElementById('result-screen');
+        const sectionsGrid = document.getElementById('sections-grid');
+        const confirmModal = document.getElementById('confirm-modal');
+
+        // بناء بطاقات الأقسام في الشاشة الرئيسية
+        function renderSections() {
+            sectionsGrid.innerHTML = sections.map(sec => `
+                <button onclick="startQuiz(${sec.id})" class="text-right bg-white rounded-2xl p-4 shadow-sm border border-slate-200/80 hover:border-blue-400 hover:shadow-md transition group flex items-center justify-between gap-3">
+                    <div>
+                        <h4 class="font-bold text-slate-900 group-hover:text-blue-700 transition">${sec.title}</h4>
+                        <p class="text-xs sm:text-sm text-slate-500 mt-0.5">${sec.subtitle}</p>
+                    </div>
+                    <span class="shrink-0 bg-slate-100 group-hover:bg-blue-50 text-slate-600 group-hover:text-blue-700 text-xs font-bold px-3 py-1.5 rounded-xl transition">
+                        ${sec.count} أسئلة
+                    </span>
+                </button>
+            `).join('');
+        }
+
+        // بدء الاختبار
+        function startQuiz(sectionKey) {
+            lastSectionKey = sectionKey;
+            if (sectionKey === 'all') {
+                currentQuiz = [...allQuestions];
+                currentSectionTitle = "الاختبار الشامل (جميع الأقسام)";
+            } else {
+                const secInfo = sections.find(s => s.id === sectionKey);
+                currentQuiz = allQuestions.filter(q => q.section === sectionKey);
+                currentSectionTitle = `${secInfo.title}: ${secInfo.subtitle}`;
+            }
+
+            userAnswers = new Array(currentQuiz.length).fill(null);
+            currentIndex = 0;
+
+            homeScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            quizScreen.classList.remove('hidden');
+            document.getElementById('mistakes-container').classList.add('hidden');
+
+            document.getElementById('current-section-badge').textContent = currentSectionTitle;
+            renderQuestion();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // عرض السؤال الحالي
+        function renderQuestion() {
+            const qObj = currentQuiz[currentIndex];
+            const selected = userAnswers[currentIndex];
+            const isAnswered = selected !== null;
+
+            // تحديث شريط التقدم والنصوص
+            const total = currentQuiz.length;
+            const correctSoFar = userAnswers.reduce((acc, ans, idx) => acc + (ans === currentQuiz[idx].answer ? 1 : 0), 0);
+            document.getElementById('progress-text').textContent = `السؤال ${currentIndex + 1} من ${total}`;
+            document.getElementById('score-live-text').textContent = `الإجابات الصحيحة: ${correctSoFar}`;
+            document.getElementById('progress-bar').style.width = `${((currentIndex + 1) / total) * 100}%`;
+
+            // عرض نص السؤال
+            document.getElementById('question-text').innerHTML = `<span class="text-blue-600 ml-1">${currentIndex + 1}.</span> ${qObj.q}`;
+
+            // بناء الخيارات
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = qObj.options.map((opt, idx) => {
+                let classes = "option-btn w-full text-right p-4 rounded-xl border-2 font-semibold text-sm sm:text-base flex items-center justify-between ";
+
+                if (!isAnswered) {
+                    classes += "border-slate-200 bg-slate-50/50 text-slate-800 hover:border-blue-400 hover:bg-blue-50/40 cursor-pointer";
+                } else {
+                    if (idx === qObj.answer) {
+                        classes += "border-emerald-500 bg-emerald-50 text-emerald-900 cursor-default";
+                    } else if (idx === selected && idx !== qObj.answer) {
+                        classes += "border-rose-500 bg-rose-50 text-rose-900 cursor-default";
+                    } else {
+                        classes += "border-slate-100 bg-slate-50 text-slate-400 opacity-75 cursor-default";
+                    }
+                }
+
+                let icon = "";
+                if (isAnswered) {
+                    if (idx === qObj.answer) {
+                        icon = `<span class="text-emerald-600 font-bold text-lg">✓</span>`;
+                    } else if (idx === selected) {
+                        icon = `<span class="text-rose-600 font-bold text-lg">✕</span>`;
+                    }
+                }
+
+                return `
+                    <button ${isAnswered ? 'disabled' : `onclick="selectAnswer(${idx})"`} class="${classes}">
+                        <span>${opt}</span>
+                        ${icon}
+                    </button>
+                `;
+            }).join('');
+
+            // عرض رسالة التقييم الفوري
+            const feedbackBox = document.getElementById('feedback-box');
+            if (isAnswered) {
+                feedbackBox.classList.remove('hidden');
+                if (selected === qObj.answer) {
+                    feedbackBox.className = "mt-5 p-4 rounded-xl text-sm sm:text-base font-bold bg-emerald-50 text-emerald-800 border border-emerald-200";
+                    feedbackBox.innerHTML = "أحسنت! إجابة صحيحة 🌟";
+                } else {
+                    feedbackBox.className = "mt-5 p-4 rounded-xl text-sm sm:text-base font-bold bg-rose-50 text-rose-800 border border-rose-200";
+                    feedbackBox.innerHTML = `إجابة خاطئة. الإجابة الصحيحة هي: <span class="underline">${qObj.options[qObj.answer]}</span>`;
+                }
+            } else {
+                feedbackBox.classList.add('hidden');
+            }
+
+            // تحديث حالة أزرار التنقل
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            const nextBtn = document.getElementById('next-btn');
+            nextBtn.textContent = currentIndex === total - 1 ? "إنهاء وعرض النتيجة" : "السؤال التالي";
+        }
+
+        // اختيار إجابة وتقييمها فوراً
+        function selectAnswer(optionIdx) {
+            if (userAnswers[currentIndex] !== null) return;
+            userAnswers[currentIndex] = optionIdx;
+            renderQuestion();
+        }
+
+        // الانتقال للسؤال التالي أو شاشة النتيجة
+        function nextQuestion() {
+            if (currentIndex < currentQuiz.length - 1) {
+                currentIndex++;
+                renderQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // العودة للسؤال السابق
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuestion();
+            }
+        }
+
+        // عرض شاشة النتيجة النهائية
+        function showResults() {
+            const total = currentQuiz.length;
+            const correct = userAnswers.reduce((acc, ans, idx) => acc + (ans === currentQuiz[idx].answer ? 1 : 0), 0);
+            const wrong = total - correct;
+            const percent = Math.round((correct / total) * 100);
+
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.remove('hidden');
+
+            document.getElementById('result-section-name').textContent = currentSectionTitle;
+            document.getElementById('result-percentage').textContent = `${percent}%`;
+            document.getElementById('result-score').textContent = `${correct} من ${total}`;
+            document.getElementById('result-correct-count').textContent = correct;
+            document.getElementById('result-wrong-count').textContent = wrong;
+
+            const emojiEl = document.getElementById('result-emoji');
+            if (percent >= 90) emojiEl.textContent = "🏆";
+            else if (percent >= 75) emojiEl.textContent = "🎉";
+            else if (percent >= 50) emojiEl.textContent = "👍";
+            else emojiEl.textContent = "💪";
+
+            const reviewBtn = document.getElementById('review-mistakes-btn');
+            if (wrong === 0) {
+                reviewBtn.classList.add('hidden');
+            } else {
+                reviewBtn.classList.remove('hidden');
+                reviewBtn.textContent = `مراجعة الأخطاء فقط (${wrong})`;
+            }
+
+            // تجهيز قائمة الأخطاء
+            const mistakesList = document.getElementById('mistakes-list');
+            const mistakes = currentQuiz
+                .map((q, idx) => ({ q, userAns: userAnswers[idx], idx }))
+                .filter(item => item.userAns !== item.q.answer);
+
+            mistakesList.innerHTML = mistakes.map(item => `
+                <div class="bg-white rounded-2xl p-4 sm:p-5 border border-rose-200 shadow-sm text-right">
+                    <div class="font-bold text-slate-900 mb-3 text-sm sm:text-base">
+                        <span class="text-rose-600 ml-1">س${item.idx + 1}:</span> ${item.q.q}
+                    </div>
+                    <div class="space-y-1.5 text-xs sm:text-sm">
+                        <div class="text-rose-700 font-semibold">
+                            إجابتك: ${item.userAns !== null ? item.q.options[item.userAns] : "لم تتم الإجابة"}
+                        </div>
+                        <div class="text-emerald-700 font-bold">
+                            الإجابة الصحيحة: ${item.q.options[item.q.answer]}
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // إظهار / إخفاء قائمة الأخطاء
+        function toggleMistakesView() {
+            const container = document.getElementById('mistakes-container');
+            container.classList.toggle('hidden');
+            if (!container.classList.contains('hidden')) {
+                container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            }
+        }
+
+        // إعادة الاختبار الحالي
+        function restartQuiz() {
+            startQuiz(lastSectionKey);
+        }
+
+        // تأكيد العودة للرئيسية
+        function confirmReturnHome() {
+            confirmModal.classList.remove('hidden');
+        }
+
+        function closeConfirmModal() {
+            confirmModal.classList.add('hidden');
+        }
+
+        function returnHome() {
+            closeConfirmModal();
+            quizScreen.classList.add('hidden');
+            resultScreen.classList.add('hidden');
+            homeScreen.classList.remove('hidden');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // التهيئة عند تحميل الصفحة
+        window.onload = function () {
+            renderSections();
+        };
+    </script>
+</body>
+</html>
