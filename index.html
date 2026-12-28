@@ -3,57 +3,364 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>اختبار رياضيات - نسخة سريعة</title>
+  <title>اختبار مراجعة رياضيات ثاني ثانوي - الفصل الأول</title>
   <style>
-    body{font-family:system-ui,Tahoma,sans-serif;background:#f4f7fb;margin:0;padding:16px;color:#1e293b}
-    .box{max-width:720px;margin:0 auto;background:#fff;padding:20px;border-radius:14px;box-shadow:0 4px 16px rgba(0,0,0,.06)}
-    .btn{display:block;width:100%;text-align:right;padding:12px;margin:8px 0;border:2px solid #e2e8f0;border-radius:10px;background:#fff;font-size:1rem;cursor:pointer}
-    .ok{border-color:#1b8a4b;background:#e7f7ee;color:#1b8a4b;font-weight:700}
-    .bad{border-color:#c0392b;background:#fdecea;color:#c0392b;font-weight:700}
-    .frac{display:inline-flex;flex-direction:column;align-items:center;vertical-align:middle;line-height:1.1;margin:0 3px}
-    .frac span:first-child{border-bottom:1.5px solid currentColor;padding:0 3px}
-    .frac span:last-child{padding:0 3px}
-    .next{margin-top:14px;padding:10px 18px;border:0;border-radius:10px;background:#1f4e79;color:#fff;font-weight:700;cursor:pointer}
+    :root {
+      --bg: #eef3f9;
+      --card: #ffffff;
+      --primary: #1b4965;
+      --primary-dark: #123347;
+      --accent: #2b7a9b;
+      --soft: #e6f1f6;
+      --ok: #157f46;
+      --ok-bg: #e6f6ed;
+      --bad: #b83227;
+      --bad-bg: #fdeceb;
+      --text: #162230;
+      --muted: #5c6d80;
+      --border: #dce5ef;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg); color: var(--text); padding: 16px; line-height: 1.7; }
+    .container { max-width: 780px; margin: 0 auto; }
+    .header {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary) 55%, var(--accent));
+      color: #fff; padding: 24px 22px; border-radius: 20px; margin-bottom: 16px;
+      box-shadow: 0 10px 28px rgba(18, 51, 71, 0.18);
+      position: relative; overflow: hidden;
+    }
+    .header::after {
+      content: ""; position: absolute; left: -40px; bottom: -50px;
+      width: 170px; height: 170px; border-radius: 50%;
+      background: rgba(255,255,255,0.08); pointer-events: none;
+    }
+    .header h1 { margin: 0 0 6px; font-size: 1.38rem; font-weight: 800; }
+    .header p { margin: 0; opacity: 0.92; font-size: 0.95rem; }
+    .card {
+      background: var(--card); border-radius: 18px; padding: 22px;
+      box-shadow: 0 6px 22px rgba(22, 34, 48, 0.06); margin-bottom: 16px;
+      border: 1px solid var(--border);
+    }
+    .controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    select, button {
+      font-size: 0.96rem; border-radius: 12px; border: 1px solid var(--border);
+      padding: 11px 15px; cursor: pointer; transition: 0.16s ease;
+    }
+    select { background: #fff; color: var(--text); flex: 1; min-width: 230px; }
+    .btn { background: var(--primary); color: #fff; border: none; font-weight: 700; }
+    .btn:hover { background: var(--primary-dark); transform: translateY(-1px); }
+    .btn-secondary { background: var(--soft); color: var(--primary-dark); border: 1px solid #c6dce8; font-weight: 700; }
+    .btn-secondary:hover { background: #d5e8f2; }
+    .progress-wrap { background: #e3ebf3; height: 11px; border-radius: 999px; overflow: hidden; margin: 12px 0 8px; }
+    .progress-bar { height: 100%; background: linear-gradient(90deg, var(--primary), var(--accent)); width: 0%; transition: width 0.25s; }
+    .meta { display: flex; justify-content: space-between; font-size: 0.9rem; color: var(--muted); font-weight: 600; }
+    .q-badge {
+      display: inline-block; background: var(--soft); color: var(--primary-dark);
+      padding: 5px 12px; border-radius: 999px; font-size: 0.83rem; font-weight: 700; margin-bottom: 12px;
+    }
+    .q-text { font-size: 1.13rem; font-weight: 800; margin: 0 0 16px; }
+    .options { display: grid; gap: 10px; }
+    .opt-btn {
+      width: 100%; text-align: right; background: #fbfdff; border: 2px solid var(--border);
+      padding: 13px 16px; border-radius: 13px; font-size: 1rem; color: var(--text);
+      transition: 0.15s; cursor: pointer; display: flex; align-items: center; gap: 10px;
+    }
+    .opt-btn:hover:not(:disabled) { border-color: var(--accent); background: #f3f9fc; }
+    .opt-btn.correct { border-color: var(--ok); background: var(--ok-bg); color: var(--ok); font-weight: 700; }
+    .opt-btn.wrong { border-color: var(--bad); background: var(--bad-bg); color: var(--bad); font-weight: 700; }
+    .opt-btn:disabled { cursor: default; }
+    .feedback { margin-top: 14px; padding: 13px 15px; border-radius: 12px; font-weight: 700; display: none; }
+    .feedback.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid #b7e4c7; }
+    .feedback.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid #f5c2be; }
+    .nav { display: flex; justify-content: space-between; margin-top: 18px; gap: 10px; }
+    .score-box { text-align: center; padding: 14px 0; }
+    .score-num { font-size: 2.6rem; font-weight: 900; color: var(--primary); margin: 6px 0; }
+    .hidden { display: none; }
+    .wrong-item { border-right: 4px solid var(--bad); background: #fff9f9; padding: 12px 14px; border-radius: 12px; margin-bottom: 10px; border: 1px solid #f6d5d3; border-right-width: 4px; }
+    .frac { display: inline-flex; flex-direction: column; align-items: center; vertical-align: middle; line-height: 1.08; margin: 0 3px; direction: ltr; }
+    .frac .num { border-bottom: 1.6px solid currentColor; padding: 0 4px 1px; font-size: 0.92em; }
+    .frac .den { padding: 1px 4px 0; font-size: 0.92em; }
+    .rad { display: inline-flex; align-items: stretch; vertical-align: middle; margin: 0 2px; direction: ltr; }
+    .rad .idx { font-size: 0.72em; align-self: flex-start; margin-right: 1px; line-height: 1; }
+    .rad .sym { font-size: 1.15em; line-height: 1; padding-right: 1px; }
+    .rad .body { border-top: 1.6px solid currentColor; padding: 1px 4px 0 2px; }
+    .mat { display: inline-grid; gap: 2px 10px; padding: 3px 8px; border-left: 2px solid currentColor; border-right: 2px solid currentColor; border-radius: 6px; vertical-align: middle; margin: 0 4px; direction: ltr; font-size: 0.92em; }
+    .mat-row { display: flex; justify-content: space-between; gap: 10px; }
+    .ltr { direction: ltr; unicode-bidi: isolate; display: inline-block; }
   </style>
 </head>
 <body>
-  <div class="box">
-    <h2 id="title">اختبار مراجعة الرياضيات</h2>
-    <div id="meta"></div>
-    <h3 id="q"></h3>
-    <div id="opts"></div>
-    <div id="fb" style="margin-top:10px;font-weight:700"></div>
-    <button id="nextBtn" class="next" style="display:none" onclick="nextQ()">التالي</button>
+  <div class="container">
+    <div class="header">
+      <h1>اختبار مراجعة رياضيات ثاني ثانوي (الفصل الأول)</h1>
+      <p>60 سؤالاً تفاعلياً مع خلط عشوائي للخيارات وتنسيق رياضي واضح ومستقر</p>
+    </div>
+
+    <div id="setupCard" class="card">
+      <div class="controls">
+        <select id="sectionSelect">
+          <option value="all">جميع الأقسام (60 سؤالاً)</option>
+          <option value="1">القسم 1: ورقة عمل (1) — المصفوفات والدوال</option>
+          <option value="2">القسم 2: ورقة عمل (2 و 3) — المتباينات والبرمجة الخطية</option>
+          <option value="3">القسم 3: ورقة عمل (4) — المصفوفات</option>
+          <option value="4">القسم 4: ورقة عمل (5) — المحددات والنظير الضربي</option>
+          <option value="5">القسم 5: ورقة عمل (6) — الأعداد المركبة وكثيرات الحدود</option>
+          <option value="6">القسم 6: ورقة عمل (7) — العمليات على الدوال والجذور</option>
+          <option value="7">القسم 7: ورقة عمل إضافية للباب الأول</option>
+        </select>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;color:var(--muted);">
+          <input type="checkbox" id="shuffleQuestions" />
+          خلط ترتيب الأسئلة أيضاً
+        </label>
+        <button class="btn" onclick="startQuiz(false)">ابدأ الاختبار</button>
+      </div>
+      <p style="margin:0; font-size:0.92rem; color:var(--muted);">
+        يتم تبديل ترتيب الخيارات عشوائياً في كل محاولة، مع عرض الكسور والجذور والمصفوفات بشكل مباشر بدون تأخير.
+      </p>
+    </div>
+
+    <div id="quizCard" class="card hidden">
+      <div class="meta">
+        <span id="counterText">السؤال 1 من 60</span>
+        <span id="scoreText">الدرجة: 0</span>
+      </div>
+      <div class="progress-wrap"><div id="progressBar" class="progress-bar"></div></div>
+      <div id="sectionBadge" class="q-badge"></div>
+      <p id="qText" class="q-text"></p>
+      <div id="optionsWrap" class="options"></div>
+      <div id="feedbackBox" class="feedback"></div>
+      <div class="nav">
+        <button class="btn-secondary" onclick="goHome()">تغيير القسم</button>
+        <button id="nextBtn" class="btn hidden" onclick="nextQuestion()">السؤال التالي</button>
+      </div>
+    </div>
+
+    <div id="resultCard" class="card hidden">
+      <div class="score-box">
+        <h2 style="margin:0;">انتهى الاختبار!</h2>
+        <div id="finalScore" class="score-num">0 / 0</div>
+        <p id="finalMsg" style="margin:0 0 16px; color:var(--muted);"></p>
+        <div class="controls" style="justify-content:center;">
+          <button class="btn" onclick="startQuiz(false)">إعادة الاختبار (بخلط جديد)</button>
+          <button id="retryWrongBtn" class="btn-secondary hidden" onclick="startQuiz(true)">مراجعة الأخطاء فقط</button>
+          <button class="btn-secondary" onclick="goHome()">الرئيسية</button>
+        </div>
+      </div>
+      <div id="wrongListWrap" class="hidden" style="margin-top:16px;">
+        <h3 style="margin:0 0 10px;">ملخص الأسئلة التي أخطأت فيها:</h3>
+        <div id="wrongList"></div>
+      </div>
+    </div>
   </div>
+
   <script>
-    const Qs = [
-      {q:'ما النظير الضربي للعدد <span class="frac"><span>-2</span><span>3</span></span> ؟', o:['<span class="frac"><span>-3</span><span>2</span></span>','<span class="frac"><span>3</span><span>2</span></span>','<span class="frac"><span>2</span><span>3</span></span>','1'], a:0},
-      {q:'تبسيط العبارة <span class="frac"><span>q²r⁴</span><span>q⁷r³</span></span> يساوي:', o:['<span class="frac"><span>r</span><span>q⁵</span></span>','<span class="frac"><span>r²</span><span>q⁵</span></span>','<span class="frac"><span>q</span><span>r⁵</span></span>','1'], a:0},
-      {q:'مجال الدالة عند <span class="frac"><span>5</span><span>3</span></span> يرمز له بـ:', o:['x ≥ 5/3','x ≤ 5/3','x > 5','R'], a:0}
+    const frac = (n, d) => `<span class="frac"><span class="num">${n}</span><span class="den">${d}</span></span>`;
+    const rad = (body, idx = "") => `<span class="rad">${idx ? `<span class="idx">${idx}</span>` : ""}<span class="sym">√</span><span class="body">${body}</span></span>`;
+    const ltr = (t) => `<span class="ltr">${t}</span>`;
+
+    const ALL_QUESTIONS = [
+      { s: "1", q: "أي المجموعات التالية ينتمي إليها العدد 50؟", o: ["مجموعة الأعداد الطبيعية N", "مجموعة الأعداد غير النسبية", "مجموعة الأعداد الصحيحة", "مجموعة الأعداد النسبية"], a: "مجموعة الأعداد الطبيعية N" },
+      { s: "1", q: `ما الخاصية الموضحة في العبارة الرياضية ${ltr("2(x + 3) = 2x + 6")}؟`, o: ["خاصية التوزيع", "الخاصية التبديلية", "الخاصية التجميعية", "خاصية النظير"], a: "خاصية التوزيع" },
+      { s: "1", q: `ما هو النظير الضربي للعدد ${frac("-2", "3")}؟`, o: [frac("-3", "2"), frac("3", "2"), frac("2", "3"), "1"], a: frac("-3", "2") },
+      { s: "1", q: `عند تبسيط العبارة ${ltr("3(2q + r) + 5(4q - 7r)")}، ما النتيجة النهائية؟`, o: [ltr("26q - 32r"), ltr("14q - 6r"), ltr("26q + 38r"), ltr("6q - 35r")], a: ltr("26q - 32r") },
+      { s: "1", q: "أي الاختبارات التالية يُستعمل لمعرفة ما إذا كانت العلاقة الممثلة بيانياً دالة أم لا؟", o: ["اختبار الخط الرأسي", "اختبار الخط الأفقي", "اختبار الميل", "اختبار نقطة المنتصف"], a: "اختبار الخط الرأسي" },
+      { s: "1", q: `إذا كانت ${ltr("f(x) = 2x + 3")}، فما قيمة ${ltr("f(4)")}؟`, o: ["11", "8", "14", "5"], a: "11" },
+      { s: "1", q: "أي الدوال التالية تعد مثالاً على الدالة الدرجية وتتكون من قطع مستقيمة أفقية؟", o: ["دالة أكبر عدد صحيح", "الدالة التربيعية", "الدالة المحايدة", "دالة القيمة المطلقة"], a: "دالة أكبر عدد صحيح" },
+      { s: "1", q: "أي من العبارات التالية تصف تعريف الدالة المتعددة التعريف؟", o: ["الدالة التي تُكتب باستعمال عبارتين أو أكثر", "الدالة التي تمثل بخط مستقيم", "الدالة التي تحتوي على قيمة مطلقة فقط", "الدالة التي مداها مجموعة الأعداد الصحيحة"], a: "الدالة التي تُكتب باستعمال عبارتين أو أكثر" },
+      { s: "1", q: "مجموعة الأعداد الطبيعية N تحتوي على الصفر.", o: ["صح", "خطأ"], a: "خطأ" },
+      { s: "1", q: "النظير الجمعي للعدد -5 هو العدد 5.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "1", q: "تكون الدالة متباينة إذا ارتبط كل عنصر من المدى بعنصر واحد فقط من المجال.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "1", q: "إذا قطع الخط الرأسي التمثيل البياني للعلاقة في أكثر من نقطة، فإن العلاقة تمثل دالة.", o: ["صح", "خطأ"], a: "خطأ" },
+      { s: "1", q: `شكل التمثيل البياني لدالة القيمة المطلقة ${ltr("f(x) = |x|")} يشبه حرف V.`, o: ["صح", "خطأ"], a: "صح" },
+
+      { s: "2", q: `عند تمثيل المتباينة ${ltr("y > 3x - 2")} بيانياً، يكون الحد عبارة عن:`, o: ["خط متقطع", "خط متصل", "خط متعرج", "نقطة واحدة"], a: "خط متقطع" },
+      { s: "2", q: `إذا كانت المتباينة تحتوي على الرمز ${ltr("≥ أو ≤")}، فإن النقاط الواقعة على الحد:`, o: ["تحقق المتباينة", "لا تحقق المتباينة", "تكون غير معرفة", "تكون سالبة دائماً"], a: "تحقق المتباينة" },
+      { s: "2", q: "عند حل نظام المتباينات خطياً، ماذا تمثل المنطقة المظللة المشتركة بين مناطق حل المتباينات؟", o: ["منطقة حل النظام", "منطقة الحل المستبعدة", "رؤوس منطقة الحل", "الحدود فقط"], a: "منطقة حل النظام" },
+      { s: "2", q: "في البرمجة الخطية، تقع القيمة العظمى أو الصغرى للدالة دائماً عند:", o: ["أحد رؤوس منطقة الحل", "مركز منطقة الحل", "منتصف أضلاع منطقة الحل", "خارج منطقة الحل"], a: "أحد رؤوس منطقة الحل" },
+      { s: "2", q: "إذا كانت منطقة الحل محصورة بقيود ومغلقة، فإنها تسمى منطقة حل:", o: ["محدودة", "غير محدودة", "مفتوحة", "متعامدة"], a: "محدودة" },
+      { s: "2", q: "المتباينة الخطية تشبه المعادلة الخطية والفرق بينهما هو وضع رمز المتباينة بدلاً من رمز المساواة.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "2", q: "منطقة الحل هي المنطقة المظللة التي تحتوي على جميع النقاط التي تحقق المتباينة.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "2", q: `النقطة ${ltr("(0,0)")} هي دائماً نقطة اختبار صالحة حتى لو كان المستقيم يمر بنقطة الأصل.`, o: ["صح", "خطأ"], a: "خطأ" },
+      { s: "2", q: "تعتبر النقطة التي تقع على الخط المتقطع جزءاً من منطقة الحل.", o: ["صح", "خطأ"], a: "خطأ" },
+
+      { s: "3", q: "رتبة المصفوفة A المكونة من 3 صفوف و 4 أعمدة هي:", o: [ltr("3 × 4"), ltr("4 × 3"), ltr("3 × 3"), ltr("4 × 4")], a: ltr("3 × 4") },
+      { s: "3", q: `إذا كانت المصفوفة A = <span class="mat"><span class="mat-row"><span>1</span><span>-6</span><span>x</span><span>-4</span></span><span class="mat-row"><span>-2</span><span>3</span><span>-1</span><span>9</span></span><span class="mat-row"><span>5</span><span>-8</span><span>2</span><span>12</span></span></span> فإن قيمة العنصر ${ltr("a₂₄")} تساوي:`, o: ["9", "12", "-1", "-4"], a: "9" },
+      { s: "3", q: "من خصائص جمع المصفوفات إذا كان لهما نفس الرتبة:", o: ["الإبدالية", "التجميعية", "التوزيع للضرب في عدد", "جميع ما سبق"], a: "جميع ما سبق" },
+      { s: "3", q: "يمكن جمع مصفوفتين أو طرحهما إذا وفقط إذا كان لهما نفسها:", o: ["الرتبة", "العناصر", "الأعداد", "جميع ما سبق"], a: "الرتبة" },
+      { s: "3", q: "المصفوفة المربعة عدد الصفوف فيها يساوي عدد الأعمدة.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "3", q: `المصفوفة A هي مصفوفة من الرتبة ${ltr("4 × 3")} أي أنها تحتوي على 4 صفوف وثلاثة أعمدة.`, o: ["صح", "خطأ"], a: "خطأ" },
+      { s: "3", q: "من طرق تنظيم البيانات هي المصفوفة.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "3", q: "يمكن ضرب أي مصفوفة في عدد ثابت.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "3", q: "يمكن إجراء عملية الجمع إذا كان للمصفوفتين رتبتين مختلفتين.", o: ["صح", "خطأ"], a: "خطأ" },
+
+      { s: "4", q: `إذا كانت A من الرتبة ${ltr("2 × 4")} و B من الرتبة ${ltr("4 × 3")}، فإن رتبة المصفوفة الناتجة AB هي:`, o: [ltr("2 × 3"), ltr("2 × 2"), ltr("3 × 3"), "غير ممكنة"], a: ltr("2 × 3") },
+      { s: "4", q: "لا يكون للمصفوفة نظير ضربي إذا كانت قيمة محددة المصفوفة تساوي:", o: ["0", "1", "-1", "أي عدد"], a: "0" },
+      { s: "4", q: "الخاصية الإبدالية تتحقق في ضرب المصفوفات.", o: ["صح", "خطأ"], a: "خطأ" },
+      { s: "4", q: "قاعدة كرامر طريقة تستخدم لحل أنظمة المعادلات الخطية.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "4", q: "تُستعمل المحددات لإيجاد مساحة المثلث.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "4", q: "من الممكن أن تكون مصفوفة الوحدة مصفوفة غير مربعة.", o: ["صح", "خطأ"], a: "خطأ" },
+
+      { s: "5", q: `أوجد ناتج ${rad("-75")}:`, o: [ltr("5i") + rad("3"), ltr("-5i") + rad("3"), ltr("5") + rad("3"), ltr("-5") + rad("3")], a: ltr("5i") + rad("3") },
+      { s: "5", q: `بسط العبارة ${frac("q²r⁴", "q⁷r³")}:`, o: [frac("r", "q⁵"), frac("r²", "q⁵"), frac("q", "r⁵"), frac("r", "q")], a: frac("r", "q⁵") },
+      { s: "5", q: `أوجد ناتج القسمة ${frac("x² - 2x - 15", "x - 5")}:`, o: [ltr("x + 3"), ltr("x - 3"), ltr("-x + 3"), ltr("-x - 3")], a: ltr("x + 3") },
+      { s: "5", q: "عند جمع الأعداد المركبة يمكن استعمال الخاصية التبديلية والتجميعية وخاصية التوزيع.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "5", q: "العدد المركب هو عدد يحتوي على عدد حقيقي وعدد تخيلي.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "5", q: "يمكن استعمال المميز لتحديد عدد جذور المعادلة التربيعية وأنواعها.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "5", q: `الصيغة العامة للقانون العام هي ${ltr("x =")} ${frac("-b ± " + rad("b² + 4ac"), "2a")}.`, o: ["صح", "خطأ"], a: "خطأ" },
+      { s: "5", q: "يمكن استعمال القسمة التركيبية لقسمة كثيرات الحدود.", o: ["صح", "خطأ"], a: "صح" },
+
+      { s: "6", q: `إذا كان ${ltr("f(x) = x² + 5x - 2")} و ${ltr("g(x) = 3x - 2")}، فإن ${ltr("(f + g)(x)")} تساوي:`, o: [ltr("x² + 8x - 4"), ltr("x² + 8x"), ltr("x² + 2x - 4"), ltr("x² + 2x")], a: ltr("x² + 8x - 4") },
+      { s: "6", q: `إذا كان ${ltr("f(x) = -3x")} و ${ltr("g(x) = 5x - 6")}، فإن ${ltr("(f ∘ g)(x)")} تساوي:`, o: [ltr("-15x + 18"), ltr("-15x - 6"), ltr("15x - 6"), ltr("15x + 18")], a: ltr("-15x + 18") },
+      { s: "6", q: `مجال الدالة ${ltr("f(x) = -")}${rad("3x - 5")}${ltr(" + 5")} يساوي:`, o: [ltr("{x | x ≥ ") + frac("5", "3") + ltr("}"), ltr("{x | x ≥ -") + frac("5", "3") + ltr("}"), ltr("{x | x ≥ 5}"), ltr("{x | x ≥ -5}")], a: ltr("{x | x ≥ ") + frac("5", "3") + ltr("}") },
+      { s: "6", q: `تبسيط العبارة ${rad("a¹²", "3")} يساوي:`, o: [ltr("a⁴"), ltr("a³"), ltr("a⁶"), ltr("a²")], a: ltr("a⁴") },
+      { s: "6", q: `الصورة الجذرية للعدد ${ltr("(x³)")}${frac("3", "2")} تساوي:`, o: [rad("x⁹"), rad("x²", "9"), rad("x", "9"), rad("x")], a: rad("x⁹") },
+      { s: "6", q: `يشير الرمز ${rad("", "n")} إلى الجذر النوني.`, o: ["صح", "خطأ"], a: "صح" },
+      { s: "6", q: "العلاقة العكسية هي مجموعة من الأزواج المرتبة بحيث يكون مجال العلاقة هو مداها، ومدى العلاقة هو مجالها.", o: ["صح", "خطأ"], a: "صح" },
+
+      { s: "7", q: `قيمة ${ltr("g(5)")} إذا كانت ${ltr("g(x) = -2x² - 4x + 1")} تساوي:`, o: ["-69", "69", "-59", "59"], a: "-69" },
+      { s: "7", q: `ما الخاصية الموضحة: ${ltr("(16 + 7) + 23 = 16 + (7 + 23)")}؟`, o: ["التجميعية (+)", "التوزيع", "النظير (+)", "النظير (×)"], a: "التجميعية (+)" },
+      { s: "7", q: "النظير الجمعي للعدد -8 هو:", o: ["8", "-8", frac("1", "8"), frac("-1", "8")], a: "8" },
+      { s: "7", q: "العدد -12 ينتمي إلى مجموعات الأعداد Q, R.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "7", q: `النظير الضربي للعدد 5 هو ${frac("-1", "5")}.`, o: ["صح", "خطأ"], a: "خطأ" },
+      { s: "7", q: "إذا قطع الخط الرأسي التمثيل البياني للعلاقة في نقطتين، فالعلاقة دالة.", o: ["صح", "خطأ"], a: "خطأ" },
+      { s: "7", q: "منطقة الحل المفتوحة والممتدة هي غير محدودة.", o: ["صح", "خطأ"], a: "صح" },
+      { s: "7", q: "يمكن أن يكون النظام ليس له حل.", o: ["صح", "خطأ"], a: "صح" }
     ];
-    let i=0, score=0;
-    function shuffle(a){return a.map((v,idx)=>({v,idx})).sort(()=>Math.random()-.5);}
-    function render(){
-      const item=Qs[i];
-      document.getElementById('meta').textContent=`سؤال ${i+1} من ${Qs.length} | الدرجة: ${score}`;
-      document.getElementById('q').innerHTML=item.q;
-      const opts=document.getElementById('opts'); opts.innerHTML='';
-      document.getElementById('fb').textContent='';
-      document.getElementById('nextBtn').style.display='none';
-      shuffle(item.o).forEach(({v,idx})=>{
-        const b=document.createElement('button');
-        b.className='btn'; b.innerHTML=v;
-        b.onclick=()=>{
-          document.querySelectorAll('.btn').forEach(x=>x.disabled=true);
-          if(idx===item.a){score++; b.classList.add('ok'); document.getElementById('fb').textContent='صح!';}
-          else{b.classList.add('bad'); document.getElementById('fb').textContent='غلط، راجع الحل.';}
-          document.getElementById('nextBtn').style.display='inline-block';
-        };
-        opts.appendChild(b);
+
+    const SECTION_NAMES = {
+      "1": "ورقة عمل (1) — المصفوفات والدوال",
+      "2": "ورقة عمل (2 و 3) — المتباينات والبرمجة الخطية",
+      "3": "ورقة عمل (4) — المصفوفات",
+      "4": "ورقة عمل (5) — المحددات والنظير الضربي",
+      "5": "ورقة عمل (6) — الأعداد المركبة وكثيرات الحدود",
+      "6": "ورقة عمل (7) — العمليات على الدوال والجذور",
+      "7": "ورقة عمل إضافية للباب الأول"
+    };
+
+    const LETTERS = ["أ", "ب", "ج", "د"];
+    let currentList = [];
+    let wrongList = [];
+    let idx = 0;
+    let score = 0;
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function startQuiz(onlyWrong) {
+      if (onlyWrong) {
+        currentList = shuffle(wrongList);
+      } else {
+        const sel = document.getElementById("sectionSelect").value;
+        const base = sel === "all" ? ALL_QUESTIONS : ALL_QUESTIONS.filter(x => x.s === sel);
+        const shuffleQ = document.getElementById("shuffleQuestions").checked;
+        currentList = shuffleQ ? shuffle(base) : [...base];
+      }
+      wrongList = [];
+      idx = 0;
+      score = 0;
+      document.getElementById("setupCard").classList.add("hidden");
+      document.getElementById("resultCard").classList.add("hidden");
+      document.getElementById("quizCard").classList.remove("hidden");
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      const item = currentList[idx];
+      document.getElementById("counterText").textContent = `السؤال ${idx + 1} من ${currentList.length}`;
+      document.getElementById("scoreText").textContent = `الدرجة: ${score}`;
+      document.getElementById("progressBar").style.width = `${(idx / currentList.length) * 100}%`;
+      document.getElementById("sectionBadge").textContent = SECTION_NAMES[item.s] || "";
+      document.getElementById("qText").innerHTML = item.q;
+      document.getElementById("feedbackBox").className = "feedback";
+      document.getElementById("feedbackBox").innerHTML = "";
+      document.getElementById("nextBtn").classList.add("hidden");
+
+      const wrap = document.getElementById("optionsWrap");
+      wrap.innerHTML = "";
+      const shuffledOpts = shuffle(item.o);
+      shuffledOpts.forEach((opt, i) => {
+        const btn = document.createElement("button");
+        btn.className = "opt-btn";
+        btn.dataset.opt = opt;
+        btn.innerHTML = `<strong>${LETTERS[i] || (i + 1)}.</strong> <span>${opt}</span>`;
+        btn.onclick = () => selectAnswer(btn, opt, item);
+        wrap.appendChild(btn);
       });
     }
-    function nextQ(){i++; if(i<Qs.length) render(); else document.querySelector('.box').innerHTML=`<h2>انتهى!</h2><p>درجتك: ${score} / ${Qs.length}</p><button class="next" onclick="location.reload()">إعادة</button>`;}
-    render();
+
+    function selectAnswer(clickedBtn, chosen, item) {
+      const allBtns = document.querySelectorAll(".opt-btn");
+      allBtns.forEach(b => {
+        b.disabled = true;
+        if (b.dataset.opt === item.a) b.classList.add("correct");
+      });
+
+      const fb = document.getElementById("feedbackBox");
+      if (chosen === item.a) {
+        score++;
+        fb.textContent = "إجابة صحيحة! أحسنت.";
+        fb.classList.add("ok");
+      } else {
+        clickedBtn.classList.add("wrong");
+        wrongList.push(item);
+        fb.innerHTML = `إجابة غير صحيحة. الإجابة الصحيحة هي: ${item.a}`;
+        fb.classList.add("bad");
+      }
+      document.getElementById("scoreText").textContent = `الدرجة: ${score}`;
+      document.getElementById("nextBtn").classList.remove("hidden");
+    }
+
+    function nextQuestion() {
+      idx++;
+      if (idx < currentList.length) {
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      document.getElementById("quizCard").classList.add("hidden");
+      document.getElementById("resultCard").classList.remove("hidden");
+      document.getElementById("progressBar").style.width = "100%";
+      document.getElementById("finalScore").textContent = `${score} / ${currentList.length}`;
+      const pct = Math.round((score / currentList.length) * 100);
+      document.getElementById("finalMsg").textContent =
+        pct >= 90 ? `ممتاز جداً! نسبتك ${pct}%` :
+        pct >= 75 ? `جيد جداً! نسبتك ${pct}%` :
+        `تحتاج مراجعة بسيطة، نسبتك ${pct}%`;
+
+      const retryBtn = document.getElementById("retryWrongBtn");
+      const wrongWrap = document.getElementById("wrongListWrap");
+      const wrongListEl = document.getElementById("wrongList");
+      wrongListEl.innerHTML = "";
+
+      if (wrongList.length > 0) {
+        retryBtn.classList.remove("hidden");
+        wrongWrap.classList.remove("hidden");
+        wrongList.forEach(w => {
+          const div = document.createElement("div");
+          div.className = "wrong-item";
+          div.innerHTML = `<div><strong>${w.q}</strong></div><div style="color:var(--ok); margin-top:4px;">الإجابة الصحيحة: ${w.a}</div>`;
+          wrongListEl.appendChild(div);
+        });
+      } else {
+        retryBtn.classList.add("hidden");
+        wrongWrap.classList.add("hidden");
+      }
+    }
+
+    function goHome() {
+      document.getElementById("quizCard").classList.add("hidden");
+      document.getElementById("resultCard").classList.add("hidden");
+      document.getElementById("setupCard").classList.remove("hidden");
+    }
   </script>
 </body>
 </html>
